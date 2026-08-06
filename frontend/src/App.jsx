@@ -161,8 +161,14 @@ export default function App() {
                           <div>
                             <div className="flex items-center gap-2">
                               <h3 className="font-display text-lg font-semibold">{project.name}</h3>
-                              <span className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-white/60">
-                                {project.status ?? 'Draft'}
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-[11px] ${
+                                  project.status == 'Done'
+                                    ? 'bg-green-500/20 text-green-400'
+                                    : 'bg-yellow-500/20 text-yellow-400'
+                                }`}
+                              >
+                                {project.status ?? 'In progress'}
                               </span>
                             </div>
                             <p className="mt-2 text-sm text-white/45">
