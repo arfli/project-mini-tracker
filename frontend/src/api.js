@@ -11,9 +11,7 @@ async function request(path, options = {}) {
     try {
       const body = await res.json()
       if (body?.message) message = body.message
-      if (body?.errors) {
-        message = Object.values(body.errors).flat().join(' ')
-      }
+      else if (body?.errors) message = Object.values(body.errors).flat().join(' ')
     } catch {
       // no JSON body, keep default message
     }
@@ -30,7 +28,17 @@ export const api = {
   updateProject: (id, data) => request(`/projects/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteProject: (id) => request(`/projects/${id}`, { method: 'DELETE' }),
 
+  getTask: (id) => request(`/tasks/${id}`),
   createTask: (data) => request('/tasks', { method: 'POST', body: JSON.stringify(data) }),
   updateTask: (id, data) => request(`/tasks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteTask: (id) => request(`/tasks/${id}`, { method: 'DELETE' }),
+
+  // Hierarchical, filter-aware task tree for a project (status + search,
+  // matching subtasks keep their parent chain visible).
+  taskTree: (projectId, { status, q } = {}) => {
+    const params = new URLSearchParams({ project_id: projectId })
+    if (status) params.set('status', status)
+    if (q) params.set('q', q)
+    return request(`/tasks/tree?${params.toString()}`)
+  },
 }

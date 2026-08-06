@@ -1,59 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Project Tracker — Laravel API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Setup
 
-## About Laravel
+1. Create a fresh Laravel app (Laravel 10 or 11):
+   ```bash
+   composer create-project laravel/laravel project-tracker-backend
+   cd project-tracker-backend
+   ```
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+2. Copy the files from this folder into it, keeping the same paths:
+   - `app/Concerns/HasDependencyGraph.php`
+   - `app/Exceptions/CircularDependencyException.php`
+   - `app/Exceptions/ScheduleConflictException.php`
+   - `app/Models/Project.php`
+   - `app/Models/Task.php`
+   - `app/Observers/TaskObserver.php`
+   - `app/Http/Controllers/Api/ProjectController.php`
+   - `app/Http/Controllers/Api/TaskController.php`
+   - `app/Providers/AppServiceProvider.php` (merge the `boot()` method into your existing one if it already has content)
+   - all files under `database/migrations/` (run in filename order — schedule
+     columns and the dependency/hierarchy tables are added in later migrations)
+   - `routes/api.php` (merge if it already has content)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+   See `../ADDITIONAL_FEATURES.md` for what the dependency, hierarchy, and
+   schedule-conflict logic added in these files actually does.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+3. Set up your `.env` database connection (SQLite is fastest for local dev):
+   ```
+   DB_CONNECTION=sqlite
+   ```
+   ```bash
+   touch database/database.sqlite
+   ```
 
-## Learning Laravel
+4. Enable CORS for the React dev server. In `bootstrap/app.php` (Laravel 11) add:
+   ```php
+   ->withMiddleware(function (Middleware $middleware) {
+       $middleware->api(prepend: [
+           \Illuminate\Http\Middleware\HandleCors::class,
+       ]);
+   })
+   ```
+   and publish/edit `config/cors.php` so `paths` includes `'api/*'` and
+   `allowed_origins` includes `'http://localhost:5173'` (the Vite dev server).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+5. Migrate and run:
+   ```bash
+   php artisan migrate
+   php artisan serve
+   ```
+   The API will be available at `http://127.0.0.1:8000/api`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Endpoints
 
-## Laravel Sponsors
+| Method | URL                    | Description                          |
+|--------|------------------------|---------------------------------------|
+| GET    | /api/projects          | List all projects (with tasks)        |
+| POST   | /api/projects          | Create a project (`name`)             |
+| GET    | /api/projects/{id}     | Get one project (with tasks)          |
+| PUT    | /api/projects/{id}     | Update a project's `name`             |
+| DELETE | /api/projects/{id}     | Delete a project (cascades to tasks)  |
+| GET    | /api/tasks?project_id= | List tasks, optionally by project     |
+| GET    | /api/tasks/tree?project_id=&status=&q= | Hierarchical, filter-aware task tree (point 3) |
+| POST   | /api/tasks             | Create a task (`name`, `status`, `project_id`, `bobot`, `parent_id?`, `dependencies?`) |
+| GET    | /api/tasks/{id}        | Get one task (with dependencies/dependents/children) |
+| PUT    | /api/tasks/{id}        | Update a task                         |
+| DELETE | /api/tasks/{id}        | Delete a task                         |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+`projects` now also take `start_date`, `end_date`, and `dependencies` (array
+of project ids) on create/update — see `../ADDITIONAL_FEATURES.md`.
 
-### Premium Partners
+## Business rules implemented
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Project status and completion_progress are never set directly by the
+  client.** They're recalculated server-side in `Project::recalculate()`,
+  triggered by `TaskObserver` every time a task is created, updated, or
+  deleted.
+- **Progress formula:** `(sum of bobot for Done tasks / sum of bobot for all tasks) × 100`,
+  rounded to 2 decimals — e.g. task weights 2 (Done) + 1 (not done) → 66.67%.
+- **Status derivation:**
+  - No tasks, or all tasks `Draft` → project is `Draft`
+  - All tasks `Done` → project is `Done`
+  - Anything else (mixed statuses, or any task `In Progress`) → project is `In Progress`

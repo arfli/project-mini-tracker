@@ -43,10 +43,16 @@ export default function App() {
 
   async function handleSave(type, values) {
     if (type === 'project') {
+      const payload = {
+        name: values.name,
+        start_date: values.start_date,
+        end_date: values.end_date,
+        dependencies: values.dependencies,
+      }
       if (values.id) {
-        await api.updateProject(values.id, { name: values.name })
+        await api.updateProject(values.id, payload)
       } else {
-        await api.createProject({ name: values.name })
+        await api.createProject(payload)
       }
     } else {
       const payload = {
@@ -54,6 +60,8 @@ export default function App() {
         status: values.status,
         bobot: values.bobot,
         project_id: values.project_id,
+        parent_id: values.parent_id,
+        dependencies: values.dependencies,
       }
       if (values.id) {
         await api.updateTask(values.id, payload)
@@ -61,8 +69,9 @@ export default function App() {
         await api.createTask(payload)
       }
     }
-    // Re-fetch so derived project status/progress reflect the server-side
-    // recalculation immediately (real-time update, no page reload).
+    // Re-fetch so derived project status/progress (and any cascaded
+    // dependency effects) reflect the server-side recalculation
+    // immediately — real-time update, no page reload.
     await loadProjects()
     setPanel(null)
   }
@@ -92,9 +101,10 @@ export default function App() {
           <h2 className="font-display text-2xl font-semibold mb-2">Selamat datang 👋</h2>
           <p className="text-white/50 text-sm leading-relaxed mb-6">
             Pilih project atau task di sidebar untuk mengedit, atau gunakan
-            tombol "Add Project" / "Add Task" untuk menambah data baru. Semua
-            perubahan langsung tersimpan dan tercermin di sidebar tanpa perlu
-            reload halaman.
+            tombol "Add Project" / "Add Task" untuk menambah data baru. Gunakan
+            kotak pencarian dan filter status di sidebar untuk menyaring task
+            beserta subtask-nya. Semua perubahan langsung tersimpan dan
+            tercermin di sidebar tanpa perlu reload halaman.
           </p>
 
           {loading && <p className="text-sm text-white/40">Memuat data…</p>}
