@@ -22,10 +22,9 @@ class Project extends Model
 
     protected $casts = [
         'completion_progress' => 'float',
-        'start_date' => 'date',
-        'end_date' => 'date',
+        'start_date' => 'date:Y-m-d',
+        'end_date' => 'date:Y-m-d',
     ];
-
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);

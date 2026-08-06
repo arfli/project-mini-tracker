@@ -110,8 +110,7 @@ export default function App() {
           {loading && <p className="text-sm text-white/40">Memuat data…</p>}
           {loadError && (
             <p className="text-sm text-red-400">
-              Gagal memuat data: {loadError}. Pastikan backend Laravel berjalan di
-              http://127.0.0.1:8000 dan CORS sudah diaktifkan.
+              Gagal memuat data: {loadError}. Pastikan backend Laravel berjalan dan CORS sudah diaktifkan.
             </p>
           )}
 

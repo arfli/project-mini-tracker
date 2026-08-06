@@ -22,14 +22,24 @@ export default function SlidingPanel({ panel, projects, onClose, onSave, onDelet
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
 
+  const STATUSES = ['Draft', 'In Progress', 'Done']
+
+  // <input type="date"> only accepts an exact "YYYY-MM-DD" value — anything
+  // else (e.g. a full ISO datetime) is silently rejected by the browser and
+  // the field renders empty. This normalizes whatever the API sends.
+  function toDateInputValue(value) {
+    if (!value) return ''
+    return String(value).slice(0, 10)
+  }
+
   useEffect(() => {
     if (!panel) return
     const record = panel.record
     setName(record?.name ?? '')
     setStatus(record?.status ?? 'Draft')
     setBobot(record?.bobot ?? 1)
-    setStartDate(record?.start_date ?? '')
-    setEndDate(record?.end_date ?? '')
+    setStartDate(toDateInputValue(record?.start_date))
+    setEndDate(toDateInputValue(record?.end_date))
     setError('')
 
     const initialProjectId = record?.project_id ?? panel.defaultProjectId ?? projects[0]?.id ?? ''
